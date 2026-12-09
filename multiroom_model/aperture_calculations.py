@@ -104,14 +104,28 @@ def transport_path_windspeed(transport_path: TransportPath,
     return -wind_speed * math.cos(wind_direction - t_p_angle)
 
 
+def series_area(areas: List[float]):
+    """
+    Effective area (m2) of openings in series, assuming they all have the same
+    discharge coefficient: 1/A_eff^2 = sum(1/A_i^2)
+
+    A closed opening (zero area) anywhere in the series blocks the flow
+    """
+
+    if any(a <= 0 for a in areas):
+        return 0.0
+    return 1.0 / math.sqrt(sum(1.0 / a**2 for a in areas))
+
+
 def flow_advection(io_windspd: float, oarea: float, Cd: float, Cp: float, air_density: float):
     """
-    Calculate the advection flow through an opening (door or window), given its area
-    and the component of ambient wind passing through it.
+    Calculate the advection flow driven by the component of the ambient wind through
+    an area: either a single opening, or the effective area of a series of openings
+    (see series_area()), in which case it is the flow through all of them
 
     inputs:
         io_windspd = component of the wind through the aperture (m/s)
-        oarea = cross section area of the aperture (m2)
+        oarea = cross section area of the aperture, or effective area (m2)
         Cd_coeff = discharge coefficient of the aperture
         Cp_coeff = building pressure coefficients
         air_density = air density of dry air (kg/m3)
@@ -185,10 +199,12 @@ class ApertureCalculation:
             @variable path: the path giving the contribution
             @variable reversed: whether this particular aperture is reversed along the path
             @variable position_down_path: how far along the path this aperture appears on a scale from 0 to 1
+            @variable effective_area: effective area (m2) of all the apertures in series along the path
         """
         path: TransportPath
         reversed: bool
         position_down_path: float
+        effective_area: float
 
     aperture: Aperture = None
     transport_paths: List[TransportPath] = []
@@ -228,16 +244,19 @@ class ApertureCalculation:
         """
         result = []
         for tp in transport_paths:
+            effective_area = series_area([r.aperture.area for r in tp.route])
             for i, r in enumerate(tp.route):
                 #  If this aperture is along the path, then add a contribution to the result
                 if r.aperture == aperture:
                     # Store some extra data so the parameters needed later can be quickly accessed
-                    # Whether this aperture is reversed along the path
-                    # How far down the path this aperture is (scale from 0 to 1)
+                    # - whether this aperture is reversed along the path
+                    # - how far down the path this aperture is (scale from 0 to 1)
+                    # - the effective area (in m2) of all the apertures along the path,
                     result.append(cls.Contribution(
                         path=tp,
                         reversed=r.reversed,
-                        position_down_path=i/(len(tp.route)-1)
+                        position_down_path=i/(len(tp.route)-1),
+                        effective_area=effective_area
                     ))
         return result
 
@@ -276,7 +295,7 @@ class ApertureCalculation:
             discharge_coefficient = 0.6
 
             flow_advection_magnitude = flow_advection(path_windspeed,
-                                                      self.aperture.area,
+                                                      contribution.effective_area,
                                                       discharge_coefficient,
                                                       self.building_pressure_coefficients,
                                                       self.air_density)

@@ -52,7 +52,7 @@ if __name__ == '__main__':
 
     # Simulation settings
     global_settings = GlobalSettings(
-        filename='chem_mech/rcs_2023.fac',
+        filename='chem_mech/escs_v1.fac',
         INCHEM_additional=False,
         particles=False,
         constrained_file=None,
@@ -78,8 +78,8 @@ if __name__ == '__main__':
     # - total_time: total duration of the simulation
     # - transport_interval: how often inter-room transport is applied
     start_time = 21600
-    total_time = 43200
-    transport_interval = 5
+    total_time = 60
+    transport_interval = 10
 
     # Name of the folder where the model results will be saved. The folder name
     # will be automatically prefixed with the date and time of the simulation.
@@ -134,7 +134,7 @@ if __name__ == '__main__':
         print(f"\n[*] Transport_interval should be below {1/worst_turnover:.1f} s")
 
     # print airflows at given time
-    tf = 25200
+    tf = 20
     names = ['Outdoors'] + list(rooms_dictionary.keys())
     flows_at_t = pd.DataFrame(simulation.trans_matrix(tf), index=names, columns=names)
     print(f'\n[*] Flows at t = {tf} s (m3/s)')

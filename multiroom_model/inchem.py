@@ -209,7 +209,7 @@ class InChemPyInstance:
 default_settings = InChemPyInstance()
 
 
-@staticmethod
+#@staticmethod
 def generate_main_class(
     filename: str = default_settings.filename,
     INCHEM_additional: bool = default_settings.INCHEM_additional,
@@ -238,7 +238,7 @@ def generate_main_class(
                              custom, timed_emissions, timed_inputs, custom_filename, adults, children)
 
 
-@staticmethod
+#@staticmethod
 def run_main_class(
     main_class: InChemPyMainClass,
     t0: float = default_settings.t0,

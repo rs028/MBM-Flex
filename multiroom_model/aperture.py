@@ -14,9 +14,10 @@
 # the MBM-Flex project.
 #
 # ############################################################################ #
-
+from __future__ import annotations
 from typing import Union, TypeVar
 from enum import Enum
+
 
 Room = TypeVar('Room')
 

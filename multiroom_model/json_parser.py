@@ -14,7 +14,7 @@
 # the MBM-Flex project.
 #
 # ############################################################################ #
-
+from __future__ import annotations
 from typing import Any, Dict, List, Tuple, Optional
 import json5
 
