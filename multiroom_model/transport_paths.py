@@ -14,7 +14,7 @@
 # the MBM-Flex project.
 #
 # ############################################################################ #
-from __future__ import annotations
+
 from typing import List,  Dict, Union, TypeVar
 from dataclasses import dataclass
 from itertools import combinations

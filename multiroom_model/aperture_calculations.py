@@ -251,7 +251,7 @@ class ApertureCalculation:
                     # Store some extra data so the parameters needed later can be quickly accessed
                     # - whether this aperture is reversed along the path
                     # - how far down the path this aperture is (scale from 0 to 1)
-                    # - the effective area (in m2) of all the apertures along the path,
+                    # - the effective area (in m2) of all the apertures along the path
                     result.append(cls.Contribution(
                         path=tp,
                         reversed=r.reversed,

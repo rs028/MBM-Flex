@@ -78,8 +78,8 @@ if __name__ == '__main__':
     # - total_time: total duration of the simulation
     # - transport_interval: how often inter-room transport is applied
     start_time = 21600
-    total_time = 60
-    transport_interval = 10
+    total_time = 3720
+    transport_interval = 5
 
     # Name of the folder where the model results will be saved. The folder name
     # will be automatically prefixed with the date and time of the simulation.
@@ -117,35 +117,31 @@ if __name__ == '__main__':
         apertures=apertures,
         wind_definition=wind_definition)
 
-    # ==================== DIAGNOSTIC BLOCK ==================== #
-    # instructions in this block are only for diagnostics and testing of
-    # airflows, and can be commented out during production runs
+    # ========================================================== #
+
+    names = ['Outdoors'] + list(rooms_dictionary.keys())
+    volumes = np.array([r.volume_in_m3 for r in rooms])
+    worst_turnover = 0.0
 
     # identify the room with the worst airflow turnover to determine the optimal
     # transport_interval
-    volumes = np.array([r.volume_in_m3 for r in rooms])
-    worst_turnover = 0.0
-    # at each timestep calculates the sum of air leaving each room normalized to
-    # the room volume, then finds the room with the highest (worst) turnover
     for tf in range(start_time, start_time + total_time + 1, 60):
-        turnover = simulation.trans_matrix(tf)[1:].sum(axis=1) / volumes
+        flows_tf = simulation.trans_matrix(tf)
+        # calculates the total air leaving each room normalized to the room
+        # volume, then finds the room with the highest (worst) turnover
+        turnover = flows_tf[1:].sum(axis=1) / volumes
         worst_turnover = max(worst_turnover, turnover.max())
+        # save to file the flows at each time step
+        flows_matrix = pd.DataFrame(flows_tf, index=names, columns=names)
+        flows_matrix.to_csv(f'{mbm_output_dir}/flows_{tf}.csv')
     if worst_turnover > 0:
         print(f"\n[*] Transport_interval should be below {1/worst_turnover:.1f} s")
-
-    # print airflows at given time
-    tf = 20
-    names = ['Outdoors'] + list(rooms_dictionary.keys())
-    flows_at_t = pd.DataFrame(simulation.trans_matrix(tf), index=names, columns=names)
-    print(f'\n[*] Flows at t = {tf} s (m3/s)')
-    print(flows_at_t.to_string(float_format="{:.3e}".format))
-    #flows_at_t.to_csv(f'{mbm_output_dir}/flows_{tf}.csv')
 
     # list apertures that are not on a transport path
     print("\n[*] Apertures with no advective flow:")
     for calc, origin_i, dest_i, _, _ in simulation._aperture_calculators:
         if not calc.contributions:
-            print(f"{origin_i} -> {dest_i}")
+            print(f"{names[origin_i+1]} -> {names[dest_i+1]}\n")
 
     # ========================================================== #
 

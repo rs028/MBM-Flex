@@ -14,7 +14,7 @@
         {"origin": "room 1", "destination": "Back", "area": 3.0 },
         {"origin": "room 1", "destination": "room 3", "area": 1.6},
         {"origin": "room 2", "destination": "room 3", "area": 1.6},
-        {"origin": "room 3", "destination": "Front", "area": 1.0},
+        {"origin": "room 3", "destination": "Front", "area": 1.0}
     ],
     "wind":{
         "values": [
